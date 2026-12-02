@@ -1,6 +1,7 @@
 FROM wal-artifactory.rocketsoftware.com:6642/rfcurated/rockylinux:rl9-rfcurated
 RUN dnf -y update \
-	&& dnf -y --setopt=obsoletes=0 install java-17-openjdk-headless bash shadow-utils \
+    # Took out bash shadow-utils from the install since the new image has it installed by default
+	&& dnf -y --setopt=obsoletes=0 install java-17-openjdk-headless \
 	&& dnf clean all \
 	&& rm -rf /var/cache/dnf
 
