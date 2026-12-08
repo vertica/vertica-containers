@@ -30,6 +30,7 @@ VERTICA_VERSION?=$(shell perl -nE 'my $$v=$$1 if m/Version\s*=\s*"v([\d\.]*)-/; 
 endif
 
 IMG?=opentext/kafka-scheduler
+BASE_IMAGE?=wal-artifactory.rocketsoftware.com:6642/rfcurated/rockylinux:rl9-rfcurated
 TAGS=$(patsubst %,-t $(IMG):%,$(VERTICA_VERSION))
 SHELL:=/bin/bash
 
@@ -44,7 +45,7 @@ build: $(VERTICA_INSTALL) ## build the docker image
 	rm -rf java kafka
 	cp -r $(VERTICA_INSTALL)/java java
 	cp -r $(VERTICA_INSTALL)/packages/kafka kafka
-	docker build . -t $(IMG):$(word 1,$(VERTICA_VERSION))
+	docker build --build-arg BASE_IMAGE=$(BASE_IMAGE) . -t $(IMG):$(word 1,$(VERTICA_VERSION))
 	rm -rf java kafka
 
 .PHONY: push
@@ -56,7 +57,7 @@ push: $(VERTICA_INSTALL) ## push the docker image up to docker hub
 	docker buildx rm vkconfig_builder >/dev/null 2>&1 || true
 	docker buildx create --use --driver docker-container --name vkconfig_builder
 	docker buildx inspect --bootstrap
-	docker buildx build --platform=linux/arm64,linux/amd64 $(TAGS) . --push
+	docker buildx build --build-arg BASE_IMAGE=$(BASE_IMAGE) --platform=linux/arm64,linux/amd64 $(TAGS) . --push
 	docker buildx rm vkconfig_builder >/dev/null 2>&1 || true
 	rm -rf java kafka
 
