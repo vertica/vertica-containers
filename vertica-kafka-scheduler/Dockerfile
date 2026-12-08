@@ -1,4 +1,5 @@
-FROM wal-artifactory.rocketsoftware.com:6642/rfcurated/rockylinux:rl9-rfcurated
+ARG BASE_IMAGE=wal-artifactory.rocketsoftware.com:6642/rfcurated/rockylinux:rl9-rfcurated
+FROM ${BASE_IMAGE}
 RUN dnf -y update \
     # Took out bash shadow-utils from the install since the new image has it installed by default
 	&& dnf -y --setopt=obsoletes=0 install java-17-openjdk-headless \
